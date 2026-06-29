@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reportes.css') }}"/>
+{% endblock %}
+
+{% block content %}
+<div class="reportes-page">
+
+  <div class="rep-header">
+    <div class="rep-header-text">
+      <h1>Reportes del Sistema</h1>
+      <p class="rep-sub">Resumen general de tus contactos</p>
+    </div>
+    <div class="rep-mascota">
+      <div class="bubble glass"><strong>¡Tu agenda se ve genial!</strong></div>
+      <img src="{{ url_for('static', filename='img/mascota.png') }}" alt="Nix" class="nix-rep"/>
+    </div>
+  </div>
+
+  <div class="rep-stats">
+    <div class="rep-card glass">
+      <div class="rep-icon purple-ico"><span class="material-symbols-rounded">person</span></div>
+      <div class="rep-num">{{ total }}</div>
+      <div class="rep-lbl">Contactos totales</div>
+    </div>
+    <div class="rep-card glass">
+      <div class="rep-icon pink-ico"><span class="material-symbols-rounded">favorite</span></div>
+      <div class="rep-num">{{ favoritos }}</div>
+      <div class="rep-lbl">Favoritos</div>
+    </div>
+    <div class="rep-card glass">
+      <div class="rep-icon teal-ico"><span class="material-symbols-rounded">call</span></div>
+      <div class="rep-num">{{ total }}</div>
+      <div class="rep-lbl">Teléfonos registrados</div>
+    </div>
+    <div class="rep-card glass">
+      <div class="rep-icon purple-ico"><span class="material-symbols-rounded">person_off</span></div>
+      <div class="rep-num">{{ resto }}</div>
+      <div class="rep-lbl">No favoritos</div>
+    </div>
+  </div>
+
+  <div class="rep-charts">
+    <div class="chart-card glass">
+      <h3 class="chart-title">Contactos por mes</h3>
+      <div class="chart-area"><canvas id="lineChart"></canvas></div>
+    </div>
+    <div class="chart-card glass donut-card">
+      <h3 class="chart-title">Favoritos vs Resto</h3>
+      <div class="donut-wrap">
+        <canvas id="donutChart"></canvas>
+        <div class="donut-legend">
+          <div class="leg-item">
+            <span class="leg-dot dot-pink"></span>
+            <span class="leg-txt">Favoritos {{ fav_pct }}% ({{ favoritos }})</span>
+          </div>
+          <div class="leg-item">
+            <span class="leg-dot dot-purple"></span>
+            <span class="leg-txt">Resto {{ rest_pct }}% ({{ resto }})</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de categorías -->
+  <div class="rep-cats glass">
+    <h3 class="chart-title">Contactos por categoría</h3>
+    <div class="cats-grid">
+      {% for cat, cnt in categorias.items() %}
+      <div class="cat-item">
+        <span class="cat-name">{{ cat }}</span>
+        <div class="cat-bar-wrap">
+          <div class="cat-bar" style="width:{{ (cnt / total * 100)|round|int if total else 0 }}%"></div>
+        </div>
+        <span class="cat-count">{{ cnt }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const REPORTE = {
+    total:     {{ total }},
+    favoritos: {{ favoritos }},
+    resto:     {{ resto }},
+    favPct:    {{ fav_pct }},
+    restPct:   {{ rest_pct }},
+    porMes:    {{ por_mes | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Agregar{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/agregar.css') }}"/>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card glass">
+    <h2 class="form-title">Agregar nuevo contacto</h2>
+
+    <form method="POST" action="{{ url_for('agregar') }}" id="form-agregar">
+      <div class="form-body">
+
+        <!-- Foto placeholder -->
+        <div class="photo-col">
+          <div class="photo-upload" id="photo-drop">
+            <div class="photo-preview" id="photo-preview">
+              <span class="material-symbols-rounded photo-cam">photo_camera</span>
+            </div>
+            <input type="file" id="photo-input" accept="image/*" hidden/>
+          </div>
+          <span class="photo-label">Agregar Foto</span>
+        </div>
+
+        <!-- Campos -->
+        <div class="form-fields">
+
+          <div class="form-row">
+            <div class="field-group">
+              <label for="nombre">Nombre *</label>
+              <input type="text" id="nombre" name="nombre" class="f-input glass {% if errores.nombre %}error{% endif %}"
+                     placeholder="María" value="{{ datos.get('nombre','') }}"/>
+              {% if errores.nombre %}<span class="field-error">{{ errores.nombre }}</span>{% endif %}
+            </div>
+            <div class="field-group">
+              <label for="apellido">Apellido</label>
+              <input type="text" id="apellido" name="apellido" class="f-input glass"
+                     placeholder="López" value="{{ datos.get('apellido','') }}"/>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="telefono">Teléfono * (8 dígitos)</label>
+            <input type="text" id="telefono" name="telefono" maxlength="8"
+                   class="f-input glass {% if errores.telefono %}error{% endif %}"
+                   placeholder="88001122" value="{{ datos.get('telefono','') }}"/>
+            {% if errores.telefono %}<span class="field-error">{{ errores.telefono }}</span>{% endif %}
+          </div>
+
+          <div class="field-group">
+            <label for="correo">Correo electrónico *</label>
+            <input type="text" id="correo" name="correo"
+                   class="f-input glass {% if errores.correo %}error{% endif %}"
+                   placeholder="usuario@dominio.com" value="{{ datos.get('correo','') }}"/>
+            {% if errores.correo %}<span class="field-error">{{ errores.correo }}</span>{% endif %}
+          </div>
+
+          <div class="field-group">
+            <label for="direccion">Dirección</label>
+            <input type="text" id="direccion" name="direccion" class="f-input glass"
+                   placeholder="San José, Costa Rica" value="{{ datos.get('direccion','') }}"/>
+          </div>
+
+          <div class="field-group">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria" class="f-input glass f-select">
+              {% for cat in ['Familia','Trabajo','Amigos','Otro'] %}
+              <option value="{{ cat }}" {% if datos.get('categoria','Otro')==cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field-group fav-row">
+            <label>¿Es favorito?</label>
+            <label class="toggle">
+              <input type="checkbox" name="favorito" id="f-fav" {% if datos.get('favorito') %}checked{% endif %}/>
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Nix tip -->
+      <div class="form-nix">
+        <div class="nix-tip glass" id="nix-tip">Completa los campos para guardar el contacto</div>
+        <img src="{{ url_for('static', filename='img/mascota.png') }}" alt="Nix" class="nix-form"/>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('principal') }}" class="btn-cancel">
+          <span class="material-symbols-rounded">close</span> Cancelar
+        </a>
+        <button type="submit" class="btn-save" id="btn-save">
+          <span class="material-symbols-rounded">check</span> Guardar contacto
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/agregar.js') }}"></script>
+{% endblock %}

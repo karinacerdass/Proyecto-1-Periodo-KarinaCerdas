@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Detalle{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/detalle.css') }}"/>
+{% endblock %}
+
+{% block content %}
+<div class="detalle-page">
+  <div class="detalle-card glass">
+
+    <h3 class="detalle-section-title">Contacto</h3>
+
+    <div class="detalle-body">
+
+      <!-- Avatar -->
+      <div class="detalle-left">
+        <div class="detalle-av" style="background:{{ c.color }}">
+          <span class="material-symbols-rounded">person</span>
+        </div>
+        <div class="detalle-fav {% if not c.favorito %}hidden{% endif %}">
+          <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;color:#f5c518">star</span>
+          Favorito
+        </div>
+        <div class="detalle-estado conectado">
+          <span class="estado-dot"></span> Conectado
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="detalle-info">
+        <div class="detalle-name">{{ c.nombre }} {{ c.apellido }}</div>
+
+        <div class="detalle-row">
+          <span class="material-symbols-rounded dico">call</span>
+          <span>{{ c.telefono }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="material-symbols-rounded dico">mail</span>
+          <span>{{ c.correo }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="material-symbols-rounded dico">location_on</span>
+          <span>{{ c.direccion or 'Sin dirección' }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="material-symbols-rounded dico">label</span>
+          <span>{{ c.categoria }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="material-symbols-rounded dico">contact_mail</span>
+          <span>{{ 'Favorito' if c.favorito else 'Normal' }}</span>
+        </div>
+
+        <div class="detalle-actions-row">
+          <button class="modal-action-btn">
+            <span class="material-symbols-rounded">chat</span> Mensaje
+          </button>
+          <button class="modal-action-btn">
+            <span class="material-symbols-rounded">call</span> Llamar
+          </button>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div class="detalle-btns">
+        <a href="{{ url_for('editar', fila=c.fila) }}" class="btn-editar">
+          <span class="material-symbols-rounded">edit</span> Editar
+        </a>
+        <button class="btn-eliminar" id="btn-eliminar-detalle">
+          <span class="material-symbols-rounded">delete</span> Eliminar
+        </button>
+      </div>
+    </div>
+
+    <!-- Nix -->
+    <div class="detalle-nix">
+      <div class="detalle-nix-bubble glass">¡Aquí tienes todos los detalles del contacto!</div>
+      <img src="{{ url_for('static', filename='img/mascota.png') }}" alt="Nix" class="nix-detalle"/>
+    </div>
+
+  </div>
+</div>
+
+<!-- Confirm eliminar -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal glass confirm-box">
+    <h4>¿Eliminar contacto?</h4>
+    <p>¿Está seguro/a que desea eliminar al contacto <strong>{{ c.nombre }} {{ c.apellido }}</strong>?<br/>Esta acción no puede ser revertida.</p>
+    <div class="confirm-actions">
+      <button class="confirm-no" id="confirm-no">Cancelar</button>
+      <form method="POST" action="{{ url_for('eliminar', fila=c.fila) }}" style="display:inline">
+        <button type="submit" class="confirm-yes">
+          <span class="material-symbols-rounded" style="font-size:16px;vertical-align:middle">delete</span> Eliminar
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const btnEliminar = document.getElementById('btn-eliminar-detalle');
+  const modalConfirm = document.getElementById('modal-confirm');
+  const confirmNo = document.getElementById('confirm-no');
+
+  btnEliminar.addEventListener('click', () => {
+    modalConfirm.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+  confirmNo.addEventListener('click', () => {
+    modalConfirm.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+  modalConfirm.addEventListener('click', e => {
+    if (e.target === modalConfirm) {
+      modalConfirm.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      modalConfirm.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+</script>
+{% endblock %}

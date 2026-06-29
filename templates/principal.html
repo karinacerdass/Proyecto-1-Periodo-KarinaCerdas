@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/inicio.css') }}"/>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-left">
+    <h1>¡Hola, Admin!</h1>
+    <p class="hero-sub">Aquí tienes un resumen de tu agenda de contactos</p>
+    <div class="stat-cards">
+      <div class="stat-card glass">
+        <div class="sico purple-ico"><span class="material-symbols-rounded">person</span></div>
+        <div class="snum">{{ total }}</div>
+        <div class="slbl">Contactos totales</div>
+        <a class="slink" href="{{ url_for('contactos') }}">Ver más →</a>
+      </div>
+      <div class="stat-card glass">
+        <div class="sico pink-ico"><span class="material-symbols-rounded">favorite</span></div>
+        <div class="snum">{{ favoritos }}</div>
+        <div class="slbl">Favoritos</div>
+        <a class="slink" href="{{ url_for('buscar') }}">Ver más →</a>
+      </div>
+      <div class="stat-card glass">
+        <div class="sico purple-ico"><span class="material-symbols-rounded">call</span></div>
+        <div class="snum">{{ total }}</div>
+        <div class="slbl">Teléfonos registrados</div>
+        <a class="slink" href="{{ url_for('contactos') }}">Ver más →</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="bubble glass">
+      <strong>¡Vas increíble!</strong><br/>
+      Tienes {{ total }} contacto{{ 's' if total != 1 else '' }} registrado{{ 's' if total != 1 else '' }}
+    </div>
+    <img src="{{ url_for('static', filename='img/mascota.png') }}" alt="Nix" class="nix-big"/>
+  </div>
+</section>
+
+<section class="recent">
+  <h2 class="recent-title">Contactos agregados recientemente</h2>
+  <div class="contact-grid">
+    {% for c in recientes %}
+    <a href="{{ url_for('ver_contacto', fila=c.fila) }}" class="contact-card glass" style="text-decoration:none">
+      <div class="cav" style="background:{{ c.color }}">
+        <span class="material-symbols-rounded">person</span>
+      </div>
+      {% if c.favorito %}
+      <span class="cstar gold">
+        <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1">star</span>
+      </span>
+      {% endif %}
+      <div class="cname">{{ c.nombre }} {{ c.apellido }}</div>
+      <div class="cphone">{{ c.telefono }}</div>
+    </a>
+    {% else %}
+    <p style="color:var(--muted);font-size:0.85rem">No hay contactos aún. <a href="{{ url_for('agregar') }}" style="color:var(--accent-l)">Agregar uno</a></p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/principal.js') }}"></script>
+{% endblock %}

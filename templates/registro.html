@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pulse Contacts — Registro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+</head>
+<body>
+
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <div class="auth-container">
+
+    <!-- Lado izquierdo: branding + mascota -->
+    <div class="auth-left">
+      <div class="auth-logo">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Pulse Contacts"/>
+      </div>
+      <div class="auth-chat-bubble">
+        <p>¡Bienvenido/a!<br/>Crea tu cuenta para<br/>comenzar a organizar<br/>tus contactos</p>
+      </div>
+      <div class="auth-mascota">
+        <img src="{{ url_for('static', filename='img/mascota.png') }}" alt="Nix"/>
+      </div>
+    </div>
+
+    <!-- Lado derecho: formulario registro -->
+    <div class="auth-right">
+      <div class="auth-box">
+
+        <div class="auth-header">
+          <h2>Crear cuenta</h2>
+          <p>Completa tus datos para registrarte</p>
+        </div>
+
+        {% if mensaje %}
+        <div class="auth-alert {{ tipo }}">
+          <span class="material-symbols-rounded">
+            {{ 'check_circle' if tipo == 'success' else 'error' }}
+          </span>
+          {{ mensaje }}
+          {% if tipo == 'success' %}
+          — <a href="{{ url_for('login') }}" style="color:inherit;font-weight:900">Ir al login</a>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('registro') }}" id="registro-form">
+
+          <div class="auth-field">
+            <label for="nombre">
+              <span class="material-symbols-rounded field-ico">badge</span> Nombre completo
+            </label>
+            <input type="text" id="nombre" name="nombre"
+                   placeholder="María López" autocomplete="name"/>
+          </div>
+
+          <div class="auth-field">
+            <label for="correo">
+              <span class="material-symbols-rounded field-ico">mail</span> Correo electrónico
+            </label>
+            <input type="text" id="correo" name="correo"
+                   placeholder="usuario@dominio.com" autocomplete="email"/>
+          </div>
+
+          <div class="auth-field">
+            <label for="pass1">
+              <span class="material-symbols-rounded field-ico">lock</span> Contraseña
+            </label>
+            <div class="pass-wrap">
+              <input type="password" id="pass1" name="pass1"
+                     placeholder="Mínimo 4 caracteres"/>
+              <button type="button" class="pass-toggle" id="pass-toggle1" tabindex="-1">
+                <span class="material-symbols-rounded" id="pass-icon1">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="pass2">
+              <span class="material-symbols-rounded field-ico">lock_reset</span> Confirmar contraseña
+            </label>
+            <div class="pass-wrap">
+              <input type="password" id="pass2" name="pass2"
+                     placeholder="Repite tu contraseña"/>
+              <button type="button" class="pass-toggle" id="pass-toggle2" tabindex="-1">
+                <span class="material-symbols-rounded" id="pass-icon2">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Términos -->
+          <div class="auth-options">
+            <label class="check-label">
+              <input type="checkbox" id="terminos"/> Acepto los términos y condiciones
+            </label>
+          </div>
+
+          <button type="submit" class="auth-btn">
+            <span class="material-symbols-rounded">person_add</span> Crear cuenta
+          </button>
+
+        </form>
+
+        <div class="auth-footer">
+          ¿Ya tenés cuenta?
+          <a href="{{ url_for('login') }}">Inicia sesión</a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Validación front-end registro
+    document.getElementById('registro-form').addEventListener('submit', function(e) {
+      const nombre   = document.getElementById('nombre').value.trim();
+      const correo   = document.getElementById('correo').value.trim();
+      const pass1    = document.getElementById('pass1').value.trim();
+      const pass2    = document.getElementById('pass2').value.trim();
+      const terminos = document.getElementById('terminos').checked;
+
+      if (!nombre) { e.preventDefault(); alert('El nombre es obligatorio.'); return; }
+      if (!correo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+        e.preventDefault(); alert('El correo no tiene un formato válido (ej: usuario@dominio.com).'); return;
+      }
+      if (!pass1 || pass1.length < 4) { e.preventDefault(); alert('La contraseña debe tener al menos 4 caracteres.'); return; }
+      if (pass1 !== pass2) { e.preventDefault(); alert('Las contraseñas no coinciden.'); return; }
+      if (!terminos) { e.preventDefault(); alert('Debes aceptar los términos y condiciones.'); return; }
+    });
+
+    // Toggle mostrar/ocultar contraseña
+    function setupToggle(btnId, inputId, iconId) {
+      const btn  = document.getElementById(btnId);
+      const inp  = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const v = inp.type === 'text';
+        inp.type = v ? 'password' : 'text';
+        icon.textContent = v ? 'visibility' : 'visibility_off';
+      });
+    }
+    setupToggle('pass-toggle1', 'pass1', 'pass-icon1');
+    setupToggle('pass-toggle2', 'pass2', 'pass-icon2');
+  </script>
+
+</body>
+</html>

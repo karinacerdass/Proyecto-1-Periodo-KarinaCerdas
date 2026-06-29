@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Buscar{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/buscar.css') }}"/>
+{% endblock %}
+
+{% block content %}
+<div class="buscar-page">
+
+  <div class="buscar-toprow">
+    <form method="GET" action="{{ url_for('buscar') }}" class="buscar-form" id="buscar-form">
+      <div class="buscar-input-wrap glass">
+        <span class="material-symbols-rounded buscar-ico">search</span>
+        <input type="text" name="q" id="buscar-input"
+               placeholder="Buscar por nombre..." autofocus
+               value="{{ query }}"/>
+        <button type="button" class="buscar-clear {% if query %}visible{% endif %}" id="buscar-clear">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <button type="submit" class="btn-buscar-go glass">
+        <span class="material-symbols-rounded">search</span> Buscar
+      </button>
+    </form>
+
+    <a href="{{ url_for('buscar', ordenar='az') }}" class="btn-filtro glass {% if ordenar=='az' %}active-filter{% endif %}">
+      <span class="material-symbols-rounded">sort_by_alpha</span> A–Z
+    </a>
+    {% if query or ordenar %}
+    <a href="{{ url_for('buscar') }}" class="btn-filtro glass">
+      <span class="material-symbols-rounded">filter_list_off</span> Limpiar
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="buscar-body">
+    <div class="buscar-list" id="buscar-list">
+      {% if not query %}
+      <div class="empty-state">
+        <span class="material-symbols-rounded empty-ico">manage_search</span>
+        <p>Escribe para buscar un contacto</p>
+      </div>
+      {% elif contactos %}
+        {% for c in contactos %}
+        <div class="result-item glass">
+          <div class="result-av" style="background:{{ c.color }}">
+            <span class="material-symbols-rounded">person</span>
+          </div>
+          <div class="result-info">
+            <div class="result-name">{{ c.nombre }} {{ c.apellido }}</div>
+            <div class="result-phone">{{ c.telefono }}</div>
+            <div class="result-correo" style="font-size:0.72rem;color:var(--muted)">{{ c.correo }}</div>
+            <div class="result-tipo" style="font-size:0.72rem;color:var(--accent-l)">
+              {{ '⭐ Favorito' if c.favorito else 'Normal' }} · {{ c.categoria }}
+            </div>
+          </div>
+          <div class="result-actions">
+            <a href="{{ url_for('ver_contacto', fila=c.fila) }}" class="result-btn-ver glass">
+              <span class="material-symbols-rounded">info</span>
+            </a>
+            <a href="{{ url_for('editar', fila=c.fila) }}" class="result-btn-edit glass">
+              <span class="material-symbols-rounded">edit</span>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="no-results">
+        <span class="material-symbols-rounded">search_off</span>
+        <p>No encontré contactos para "<strong>{{ query }}</strong>"</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="buscar-nix">
+      {% if query %}
+      <div class="nix-badge glass visible">
+        {% if contactos %}
+          Encontré {{ contactos|length }} coincidencia{{ 's' if contactos|length != 1 else '' }} 🎉
+        {% else %}
+          No encontré nada 😔
+        {% endif %}
+      </div>
+      {% endif %}
+      <img src="{{ url_for('static', filename='img/mascota.png') }}" alt="Nix" class="nix-buscar"/>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/buscar.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pulse Contacts — Iniciar Sesión</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+</head>
+<body>
+
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <div class="auth-container">
+
+    <!-- Lado izquierdo: branding + mascota -->
+    <div class="auth-left">
+      <div class="auth-logo">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Pulse Contacts"/>
+      </div>
+      <div class="auth-chat-bubble">
+        <p>¡Hola, soy <strong>Nix</strong>!<br/>Estoy aquí para ayudarte<br/>a gestionar tus contactos</p>
+      </div>
+      <div class="auth-mascota">
+        <img src="{{ url_for('static', filename='img/mascota.png') }}" alt="Nix"/>
+      </div>
+    </div>
+
+    <!-- Lado derecho: formulario login -->
+    <div class="auth-right">
+      <div class="auth-box">
+
+        <div class="auth-header">
+          <h2>¡Bienvenido de nuevo!</h2>
+          <p>Inicia sesión para continuar</p>
+        </div>
+
+        {% if error %}
+        <div class="auth-alert error">
+          <span class="material-symbols-rounded">error</span>
+          {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}" id="login-form">
+
+          <div class="auth-field">
+            <label for="usuario">
+              <span class="material-symbols-rounded field-ico">person</span> Usuario
+            </label>
+            <input type="text" id="usuario" name="usuario"
+                   placeholder="Escribe tu usuario" autocomplete="username"/>
+          </div>
+
+          <div class="auth-field">
+            <label for="contrasena">
+              <span class="material-symbols-rounded field-ico">lock</span> Contraseña
+            </label>
+            <div class="pass-wrap">
+              <input type="password" id="contrasena" name="contrasena"
+                     placeholder="Escribe tu contraseña" autocomplete="current-password"/>
+              <button type="button" class="pass-toggle" id="pass-toggle" tabindex="-1">
+                <span class="material-symbols-rounded" id="pass-icon">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-options">
+            <label class="check-label">
+              <input type="checkbox" id="recordar"/> Recordarme
+            </label>
+          </div>
+
+          <button type="submit" class="auth-btn">
+            <span class="material-symbols-rounded">login</span> Iniciar Sesión
+          </button>
+
+        </form>
+
+        <div class="auth-footer">
+          ¿No tenés cuenta?
+          <a href="{{ url_for('registro') }}">Regístrate aquí</a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Alert si hay error del servidor
+    {% if error %}
+      alert("{{ error }}");
+    {% endif %}
+
+    // Validación front-end
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      const u = document.getElementById('usuario').value.trim();
+      const p = document.getElementById('contrasena').value.trim();
+      if (!u || !p) {
+        e.preventDefault();
+        alert('Por favor completa usuario y contraseña.');
+      }
+    });
+
+    // Mostrar/ocultar contraseña
+    const passToggle = document.getElementById('pass-toggle');
+    const passInput  = document.getElementById('contrasena');
+    const passIcon   = document.getElementById('pass-icon');
+    if (passToggle) {
+      passToggle.addEventListener('click', () => {
+        const visible = passInput.type === 'text';
+        passInput.type  = visible ? 'password' : 'text';
+        passIcon.textContent = visible ? 'visibility' : 'visibility_off';
+      });
+    }
+  </script>
+
+</body>
+</html>

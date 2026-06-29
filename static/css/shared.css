@@ -1,0 +1,213 @@
+/* =============================================
+   PULSE CONTACTS — shared.css
+   Base styles usados en todas las páginas
+   ============================================= */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #12112a;
+  --sidebar:      #0e0d22;
+  --accent:       #8b2fc9;
+  --accent-l:     #b96fff;
+  --accent-pink:  #ff6fa3;
+  --text:         #eeeeff;
+  --muted:        #8888aa;
+  --link:         #c080ff;
+  --glass-bg:     rgba(255,255,255,0.055);
+  --glass-border: rgba(255,255,255,0.10);
+  --glass-blur:   18px;
+  --r:            18px;
+  --font:         'Nunito', sans-serif;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Ambient glows */
+.bg-glow { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; }
+.g1 { width:500px; height:500px; background: radial-gradient(circle, rgba(120,20,220,0.28) 0%, transparent 70%); top:-120px; left:-80px; }
+.g2 { width:400px; height:400px; background: radial-gradient(circle, rgba(180,30,255,0.18) 0%, transparent 70%); top:40%; right:-60px; }
+.g3 { width:350px; height:350px; background: radial-gradient(circle, rgba(255,60,180,0.12) 0%, transparent 70%); bottom:-80px; left:30%; }
+
+/* Glass */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  position: relative; z-index: 10;
+  width: 190px; min-width: 190px;
+  background: var(--sidebar);
+  display: flex; flex-direction: column;
+  padding: 24px 16px 20px;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  height: 100vh;
+}
+
+.logo { margin-bottom: 24px; }
+.logo-img { width: 130px; height: auto; display: block; object-fit: contain; }
+
+.nav { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 14px;
+  font-size: 0.88rem; font-weight: 700;
+  color: var(--muted); text-decoration: none;
+  transition: background .18s, color .18s;
+}
+.nav-item .material-symbols-rounded { font-size: 22px; }
+.nav-item:hover { background: rgba(139,47,201,0.18); color: var(--text); }
+.nav-item.active {
+  background: linear-gradient(135deg, #8b2fc9, #6010a8);
+  color: #fff;
+  box-shadow: 0 4px 22px rgba(120,20,210,0.5), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.nix-card {
+  display: flex; align-items: center; gap: 8px;
+  border-radius: 16px; padding: 10px 12px;
+  margin-top: 12px; position: relative;
+}
+.nix-sm { width: 42px; height: 46px; flex-shrink: 0; object-fit: contain; }
+.nix-info { display: flex; flex-direction: column; gap: 1px; }
+.nix-name { font-size: 0.85rem; font-weight: 900; color: var(--accent-l); }
+.nix-role { font-size: 0.65rem; color: var(--muted); }
+.nix-dot {
+  position: absolute; bottom: 10px; right: 12px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #4dff9a; box-shadow: 0 0 8px #4dff9a;
+}
+
+/* ── Main ── */
+.main {
+  /* No usar z-index aquí para no crear stacking context que atrape el dropdown */
+  position: relative; flex: 1;
+  display: flex; flex-direction: column;
+  padding: 0 36px 24px; height: 100vh; overflow: hidden;
+}
+
+/* ── Topbar ── */
+.topbar {
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px 0 14px; position: relative; flex-shrink: 0;
+}
+.search-bar {
+  display: flex; align-items: center; gap: 10px;
+  border-radius: 30px; padding: 10px 20px; width: 340px;
+}
+.search-bar input {
+  background: transparent; border: none; outline: none;
+  font-family: var(--font); font-size: 0.88rem; color: var(--muted); width: 100%;
+}
+/* Avatar posicionado absolutamente para no pegarse a la búsqueda */
+.user-menu-wrap {
+  position: absolute !important;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 999;
+}
+.usr-btn {
+  position: absolute; right: 0;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  top: 50%; transform: translateY(-50%);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2e2e50; border-radius: 4px; }
+
+/* Float animation (shared) */
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+/* =============================================
+   USER MENU — Avatar + Dropdown
+   ============================================= */
+
+.user-menu-wrap { position: relative; flex-shrink: 0; }
+
+.user-avatar-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  flex-shrink: 0;
+}
+.user-avatar-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(120,20,210,0.4);
+}
+.user-inicial { font-size: 1.1rem; font-weight: 900; color: #fff; }
+
+/* Dropdown */
+.user-dropdown {
+  position: absolute; top: calc(100% + 16px); right: 0;
+  width: 240px; border-radius: 18px; padding: 0;
+  z-index: 200; overflow: hidden;
+  opacity: 0; pointer-events: none;
+  transform: translateY(-8px) scale(0.97);
+  transition: opacity .2s, transform .2s;
+}
+.user-dropdown.open {
+  opacity: 1; pointer-events: all;
+  transform: translateY(0) scale(1);
+}
+
+/* Header del dropdown */
+.dropdown-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 18px;
+}
+.dropdown-avatar {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+}
+.dropdown-avatar .user-inicial { font-size: 1rem; }
+.dropdown-info { overflow: hidden; }
+.dropdown-name  { font-size: 0.88rem; font-weight: 900; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dropdown-email { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Divider */
+.dropdown-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 0; }
+
+/* Items */
+.dropdown-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 18px; font-size: 0.85rem; font-weight: 700;
+  color: var(--text); text-decoration: none;
+  transition: background .15s;
+}
+.dropdown-item:hover { background: rgba(255,255,255,0.07); }
+.dropdown-item .material-symbols-rounded { font-size: 20px; color: var(--muted); }
+.dropdown-item:hover .material-symbols-rounded { color: var(--accent-l); }
+.dropdown-item.danger { color: #ff7799; }
+.dropdown-item.danger .material-symbols-rounded { color: #ff7799; }
+.dropdown-item.danger:hover { background: rgba(255,70,80,0.1); }
+
+/* Asegurar que las imágenes de Nix no tapen el dropdown */
+.nix-big, .nix-rep, .nix-buscar, .nix-form,
+.nix-modal, .nix-detalle, .nix-editar, .nix-perfil,
+.nix-editar-sm, .nix-sm {
+  position: relative;
+  z-index: 1;
+}

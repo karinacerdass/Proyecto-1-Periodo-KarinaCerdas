@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Contactos{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/contactos.css') }}"/>
+{% endblock %}
+
+{% block content %}
+<div class="contactos-page">
+
+  <div class="section-header">
+    <h2 class="section-title">Contactos</h2>
+    <span class="section-count">{{ contactos|length }} contacto{{ 's' if contactos|length != 1 else '' }}</span>
+    <div class="header-actions">
+      <a href="{{ url_for('contactos', ordenar='az') }}" class="btn-agregar glass {% if ordenar=='az' %}active-filter{% endif %}">
+        <span class="material-symbols-rounded">sort_by_alpha</span> A–Z
+      </a>
+      {% if ordenar %}
+      <a href="{{ url_for('contactos') }}" class="btn-agregar glass">
+        <span class="material-symbols-rounded">filter_list_off</span> Quitar orden
+      </a>
+      {% endif %}
+      <a href="{{ url_for('agregar') }}" class="btn-agregar glass">
+        <span class="material-symbols-rounded">add</span> Agregar
+      </a>
+    </div>
+  </div>
+
+  <div class="contactos-grid">
+    {% for c in contactos %}
+    <div class="contacto-card glass" onclick="window.location='{{ url_for('ver_contacto', fila=c.fila) }}'">
+      {% if c.favorito %}
+      <span class="card-star">
+        <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1">star</span>
+      </span>
+      {% endif %}
+      <div class="card-av" style="background:{{ c.color }}">
+        <span class="material-symbols-rounded">person</span>
+      </div>
+      <div class="card-name">{{ c.nombre }} {{ c.apellido }}</div>
+      <div class="card-phone">{{ c.telefono }}</div>
+      <div class="card-cat">{{ c.categoria }}</div>
+    </div>
+    {% else %}
+    <div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0">
+      <span class="material-symbols-rounded" style="font-size:48px;opacity:0.4">person_off</span>
+      <p>No hay contactos aún. <a href="{{ url_for('agregar') }}" style="color:var(--accent-l)">+ Agregar uno</a></p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

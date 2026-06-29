@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Editar{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/agregar.css') }}"/>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card glass">
+    <h2 class="form-title">Editar Contacto</h2>
+
+    <form method="POST" action="{{ url_for('editar', fila=c.fila) }}" id="form-editar">
+      <div class="form-body">
+
+        <div class="photo-col">
+          <div class="editar-av-preview" style="background:{{ c.color }}">
+            <span class="material-symbols-rounded" style="font-size:42px;color:rgba(255,255,255,0.85)">person</span>
+          </div>
+          <div class="preview-label">{{ c.nombre }} {{ c.apellido }}</div>
+        </div>
+
+        <div class="form-fields">
+          <div class="form-row">
+            <div class="field-group">
+              <label for="nombre">Nombre *</label>
+              <input type="text" id="nombre" name="nombre"
+                     class="f-input glass {% if errores.nombre %}error{% endif %}"
+                     value="{{ c.nombre }}" required/>
+              {% if errores.nombre %}<span class="field-error">{{ errores.nombre }}</span>{% endif %}
+            </div>
+            <div class="field-group">
+              <label for="apellido">Apellido</label>
+              <input type="text" id="apellido" name="apellido" class="f-input glass" value="{{ c.apellido }}"/>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="telefono">Teléfono * (8 dígitos)</label>
+            <input type="text" id="telefono" name="telefono" maxlength="8"
+                   class="f-input glass {% if errores.telefono %}error{% endif %}"
+                   value="{{ c.telefono }}" required/>
+            {% if errores.telefono %}<span class="field-error">{{ errores.telefono }}</span>{% endif %}
+          </div>
+
+          <div class="field-group">
+            <label for="correo">Correo electrónico *</label>
+            <input type="text" id="correo" name="correo"
+                   class="f-input glass {% if errores.correo %}error{% endif %}"
+                   value="{{ c.correo }}" required/>
+            {% if errores.correo %}<span class="field-error">{{ errores.correo }}</span>{% endif %}
+          </div>
+
+          <div class="field-group">
+            <label for="direccion">Dirección</label>
+            <input type="text" id="direccion" name="direccion" class="f-input glass" value="{{ c.direccion }}"/>
+          </div>
+
+          <div class="field-group">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria" class="f-input glass f-select">
+              {% for cat in ['Familia','Trabajo','Amigos','Otro'] %}
+              <option value="{{ cat }}" {% if c.categoria==cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field-group fav-row">
+            <label>¿Sigue siendo favorito?</label>
+            <label class="toggle">
+              <input type="checkbox" name="favorito" id="f-fav" {% if c.favorito %}checked{% endif %}/>
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+          <div class="editar-nix-row">
+            <div class="nix-tip glass" id="nix-tip">Modifica los campos que necesites</div>
+            <img src="{{ url_for('static', filename='img/mascota.png') }}" alt="Nix" class="nix-editar-sm"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('contactos') }}" class="btn-cancel">
+          <span class="material-symbols-rounded">close</span> Cancelar
+        </a>
+        <button type="button" class="btn-save" id="btn-save-editar">
+          <span class="material-symbols-rounded">check</span> Guardar cambios
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm actualizar -->
+<div class="modal-overlay" id="modal-confirm-editar">
+  <div class="modal glass confirm-box">
+    <h4>¿Actualizar contacto?</h4>
+    <p>¿Está seguro/a que desea actualizar la información del contacto?<br/>Esta acción no puede ser revertida.</p>
+    <div class="confirm-actions">
+      <button class="confirm-no" id="confirm-no-editar">Cancelar</button>
+      <button class="confirm-yes" id="confirm-yes-editar">
+        <span class="material-symbols-rounded" style="font-size:16px;vertical-align:middle">check</span> Actualizar
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/agregar.js') }}"></script>
+<script>
+  const btnSaveEditar   = document.getElementById('btn-save-editar');
+  const modalConfEditar = document.getElementById('modal-confirm-editar');
+  const confirmNoEd     = document.getElementById('confirm-no-editar');
+  const confirmYesEd    = document.getElementById('confirm-yes-editar');
+  const formEditar      = document.getElementById('form-editar');
+
+  btnSaveEditar.addEventListener('click', () => {
+    // Validar primero
+    const nombre   = document.getElementById('nombre').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const correo   = document.getElementById('correo').value.trim();
+
+    if (!nombre || !telefono || !correo) {
+      alert('Nombre, teléfono y correo son obligatorios.');
+      return;
+    }
+    if (!/^\d{8}$/.test(telefono)) {
+      alert('El teléfono debe tener exactamente 8 dígitos.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+      alert('El correo no tiene un formato válido.');
+      return;
+    }
+
+    modalConfEditar.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+
+  confirmNoEd.addEventListener('click', () => {
+    modalConfEditar.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+
+  confirmYesEd.addEventListener('click', () => {
+    formEditar.submit();
+  });
+
+  modalConfEditar.addEventListener('click', e => {
+    if (e.target === modalConfEditar) {
+      modalConfEditar.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+</script>
+{% endblock %}
